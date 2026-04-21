@@ -1,0 +1,515 @@
+---
+title: "Reproducible Data Analysis"
+author: "Kevin Shook"
+format: pdf
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+## Buses Airport Analysis
+
+Given a selection of the 5 Busiest Airports, I was curious to see what countries from the past 5 years were getting the most traffic. I was not surprised to see the United States at the top, but seeing UAE up there was surprising, I was not expecting to see that much traffic going through that area.
+
+
+```{r}
+#| label: loadBusesData
+
+library(tidyverse)
+library(dplyr)
+library(esquisse)
+library(ggplot2)
+library(rvest)
+library(readr)
+
+busesURL <- "https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic"
+
+busesRawList <- read_html(busesURL) |>
+  html_elements(css = "table") |>
+  html_table()
+
+busesRaw1 <- busesRawList[[1]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2025,
+        Totalpassengers = parse_number(Totalpassengers),
+        `%change` = parse_number(`%change`))
+
+busesRaw2 <- busesRawList[[2]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2024,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesRaw3 <- busesRawList[[3]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2023,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesRaw4 <- busesRawList[[4]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2022,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesRaw5 <- busesRawList[[5]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2021,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesRaw6 <- busesRawList[[6]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2020,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesMerged <- bind_rows(busesRaw1, busesRaw2, busesRaw3, busesRaw4, busesRaw5, busesRaw6)
+
+busesMerged
+```
+
+```{r} 
+#| label: fig-busesData
+#| fig-cap: "Bar graph of Total Passengers"
+#| fig-alt: "A left skewed bar graph showing Total Passengers by country, from China, Germany, Turkey, United Arab Emirates, United States"
+#| fig-pos: "H"
+#| fig-width: 5
+
+ggplot(busesMerged) +
+ aes(x = Country, y = Totalpassengers) +
+ geom_col(fill = "#112446") +
+ theme_minimal()
+
+```
+
+## Monte Carlo Integration Analysis
+
+I then took a look at Monte Carlo Integration, specifically how it approximates the area under a curve as the number of random points increases. This was something I could understand conceptually, but to see it visualized like this locked it in for me.
+
+```{r}
+#| label: loadMonteCarloData
+
+library(tidyverse)
+library(ggplot2)
+library(dplyr)
+library(esquisse)
+library(patchwork)
+
+set.seed(300)
+
+monteFunction <- function(n, x, y) {
+  xPoints <- runif(n, min = 0, max = x)
+  yPoints <- runif(n, min = 0, max = y)
+  points <- data.frame(xCoords = xPoints, yCoords = yPoints)
+  return(points)
+}
+
+setPoints <-  monteFunction(100, 1, 1.5)
+
+betaX <-dbeta(setPoints$xCoords, shape1 = 2, shape2 = 2)
+
+under <- betaX <= setPoints$yCoords
+
+setPoints$under <- under
+
+plot100 <- ggplot(setPoints) +
+  aes(x = xCoords, y = yCoords, colour = under) +
+  geom_point() +
+  scale_color_gradient() +
+  theme_minimal() +
+  stat_function(
+    fun = dbeta,
+    args = list(shape1 = 2, shape2 = 2),
+    xlim = c(0, 1)
+  )
+
+setPoints <-  monteFunction(10, 1, 1.5)
+
+betaX <-dbeta(setPoints$xCoords, shape1 = 2, shape2 = 2)
+
+under <-betaX <= setPoints$yCoords
+
+setPoints$under <- under
+
+plot10 <- ggplot(setPoints) +
+  aes(x = xCoords, y = yCoords, colour = under) +
+  geom_point() +
+  scale_color_gradient() +
+  theme_minimal() +
+  stat_function(
+    fun = dbeta,
+    args = list(shape1 = 2, shape2 = 2),
+    xlim = c(0, 1)
+  )
+
+setPoints <-  monteFunction(1000, 1, 1.5)
+
+betaX <-dbeta(setPoints$xCoords, shape1 = 2, shape2 = 2)
+
+under <-betaX <= setPoints$yCoords
+
+setPoints$under <- under
+
+plot1000 <- ggplot(setPoints) +
+  aes(x = xCoords, y = yCoords, colour = under) +
+  geom_point() +
+  scale_color_gradient() +
+  theme_minimal() +
+  stat_function(
+    fun = dbeta,
+    args = list(shape1 = 2, shape2 = 2),
+    xlim = c(0, 1)
+  )
+
+setPoints <-  monteFunction(10000, 1, 1.5)
+
+betaX <-dbeta(setPoints$xCoords, shape1 = 2, shape2 = 2)
+
+under <- betaX <= setPoints$yCoords
+
+setPoints$under <- under
+
+plot10000 <- ggplot(setPoints) +
+  aes(x = xCoords, y = yCoords, colour = under) +
+  geom_point() +
+  scale_color_gradient() +
+  theme_minimal() +
+  stat_function(
+    fun = dbeta,
+    args = list(shape1 = 2, shape2 = 2),
+    xlim = c(0, 1)
+  )
+```
+
+
+```{r}
+#| label: fig-monteAnalysis
+#| fig-cap: "Four Dot Graphs of Different Levels of Monte Carlo Integration"
+#| fig-alt: "Four dot graphs of diffent scales of magnitude, 10, 100, 1000, 10000, of Monte Carlo Integration, the color of the area under the graph becoming clearer and darker noticeably as the magnitude increases"
+#| fig-pos: "H"
+#| fig-width: 5
+
+plot10 + plot100 + plot1000 + plot10000
+```
+
+
+## Planning and Prompting GenAI
+
+My informed prompt to tidy the data was: "i have a table of columns that have calcium levels in women over the course of 4 years. 15 of which received no special treatment, 16 of which did. the first 4 columns are the 15 women who did not receive treatment, label y0,..,y3, the next 4 have the same labels but include 16 rows of women, those who received treatment. I need to separate the two into separate tables, add to each a new column that includes treatment, 0 or 1 for no or yes. and then essentially stack them on top of each other. 
+
+how would i do that in r, given that the title is calcium.csv"
+
+The response from chatGPT was: "You’re basically trying to reshape and label two groups, then combine them into one tidy dataset. In R, this is very straightforward with either base R or `dplyr`. I’ll show a clean, practical approach.
+
+---
+
+### Step 1: Read the data
+
+```r
+df <- read.csv("calcium.csv")
+```
+
+---
+
+### Step 2: Split the two groups
+
+Assuming:
+
+* Columns 1–4 = untreated (15 rows)
+* Columns 5–8 = treated (16 rows)
+
+```r
+no_treatment <- df[, 1:4]
+treatment <- df[, 5:8]
+```
+
+---
+
+### Step 3: Rename columns (so they match)
+
+Right now both sets might be labeled `y0, y1, y2, y3` but duplicated. You want them consistent:
+
+```r
+colnames(no_treatment) <- c("y0", "y1", "y2", "y3")
+colnames(treatment) <- c("y0", "y1", "y2", "y3")
+```
+
+---
+
+### Step 4: Add treatment indicator
+
+```r
+no_treatment$treatment <- 0
+treatment$treatment <- 1
+```
+
+---
+
+### Step 5: Stack (row-bind)
+
+```r
+final_df <- rbind(no_treatment, treatment)
+```
+
+---
+
+### That’s it — now you have:
+
+* One dataset
+* Columns: `y0, y1, y2, y3, treatment`
+* 31 rows (15 + 16)
+
+---
+
+### Optional (recommended): Add an ID column
+
+This helps later for modeling or tracking individuals.
+
+```r
+no_treatment$id <- 1:nrow(no_treatment)
+treatment$id <- (nrow(no_treatment) + 1):(nrow(no_treatment) + nrow(treatment))
+
+final_df <- rbind(no_treatment, treatment)
+```
+
+---
+
+### If your CSV is structured differently
+
+If instead the treated and untreated groups are already stacked vertically but just arranged oddly, let me know — the approach changes a bit (might use `pivot_longer()`).
+
+---
+
+If you want, I can also show how to reshape this into **long format** (which is usually better for regression or time-series modeling).
+"
+
+
+The generic prompt response was:
+
+
+![Generic AI Response](genai184.png){#fig-genericResponse fig-alt="" height="100pt"}
+I created a simple visualization showing how **average calcium levels change over time** for the two groups (treatment vs. no treatment).
+
+### How to interpret it:
+
+* Each line represents the **average across women** in that group
+* X-axis: time points (`y0 → y3`, i.e., years)
+* Y-axis: average calcium level
+* You can compare trends between treated vs. untreated groups
+
+---
+
+### If you want a better / more informative visualization
+
+Right now this is just **averages**, which can hide variation. Two stronger alternatives in R:
+
+#### 1. Individual trajectories (spaghetti plot)
+
+```r
+library(tidyr)
+library(ggplot2)
+
+final_df$id <- 1:nrow(final_df)
+
+long_df <- pivot_longer(final_df,
+                        cols = y0:y3,
+                        names_to = "time",
+                        values_to = "calcium")
+
+ggplot(long_df, aes(x = time, y = calcium, group = id, color = factor(treatment))) +
+  geom_line(alpha = 0.5) +
+  labs(color = "Treatment")
+```
+
+#### 2. Mean + confidence intervals (cleanest for analysis)
+
+```r
+ggplot(long_df, aes(x = time, y = calcium, color = factor(treatment))) +
+  stat_summary(fun = mean, geom = "line") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2)
+```
+
+---
+
+If you tell me your goal (e.g., “show treatment effect clearly” vs “explore variability”), I can tailor the exact plot you'd want for a report or interview.
+
+
+## Self Reflection
+
+I've definitely learned a lot of technical skills, I mean I went from knowing no R at all to being able to use it to win an award at DataFest. I definitely also learned how to properly plan out what I want to do, which, similarly, helped me and my group at DataFest
+
+## GenAi Usage
+Date: April 14th.
+Model: chatGPT 5.4 standard
+
+\{\{< pagebreak >\}\}  
+# Code Appendix
+```{r}
+#| label: codeAppend
+#| ref-label: !expr knitr::all_labels()
+#| echo: true
+#| eval: false
+
+
+library(tidyverse)
+library(dplyr)
+library(esquisse)
+library(ggplot2)
+library(rvest)
+library(readr)
+
+busesURL <- "https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic"
+
+busesRawList <- read_html(busesURL) |>
+  html_elements(css = "table") |>
+  html_table()
+
+busesRaw1 <- busesRawList[[1]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2025,
+        Totalpassengers = parse_number(Totalpassengers),
+        `%change` = parse_number(`%change`))
+
+busesRaw2 <- busesRawList[[2]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2024,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesRaw3 <- busesRawList[[3]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2023,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesRaw4 <- busesRawList[[4]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2022,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesRaw5 <- busesRawList[[5]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2021,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesRaw6 <- busesRawList[[6]] %>% 
+  filter(Airport %in% c("Hartsfield–Jackson Atlanta International Airport", "Frankfurt Airport", "Beijing Daxing International Airport", "Dubai International Airport", "Istanbul Airport")) %>%
+  mutate(Year = 2020,
+         Totalpassengers = parse_number(Totalpassengers),
+         `%change` = parse_number(`%change`))
+
+busesMerged <- bind_rows(busesRaw1, busesRaw2, busesRaw3, busesRaw4, busesRaw5, busesRaw6)
+
+busesMerged
+
+--
+  
+ggplot(busesMerged) +
+ aes(x = Country, y = Totalpassengers) +
+ geom_col(fill = "#112446") +
+ theme_minimal()
+
+--
+  
+library(tidyverse)
+library(ggplot2)
+library(dplyr)
+library(esquisse)
+library(patchwork)
+
+set.seed(300)
+
+monteFunction <- function(n, x, y) {
+  xPoints <- runif(n, min = 0, max = x)
+  yPoints <- runif(n, min = 0, max = y)
+  points <- data.frame(xCoords = xPoints, yCoords = yPoints)
+  return(points)
+}
+
+setPoints <-  monteFunction(100, 1, 1.5)
+
+betaX <-dbeta(setPoints$xCoords, shape1 = 2, shape2 = 2)
+
+under <- betaX <= setPoints$yCoords
+
+setPoints$under <- under
+
+plot100 <- ggplot(setPoints) +
+  aes(x = xCoords, y = yCoords, colour = under) +
+  geom_point() +
+  scale_color_gradient() +
+  theme_minimal() +
+  stat_function(
+    fun = dbeta,
+    args = list(shape1 = 2, shape2 = 2),
+    xlim = c(0, 1)
+  )
+
+setPoints <-  monteFunction(10, 1, 1.5)
+
+betaX <-dbeta(setPoints$xCoords, shape1 = 2, shape2 = 2)
+
+under <-betaX <= setPoints$yCoords
+
+setPoints$under <- under
+
+plot10 <- ggplot(setPoints) +
+  aes(x = xCoords, y = yCoords, colour = under) +
+  geom_point() +
+  scale_color_gradient() +
+  theme_minimal() +
+  stat_function(
+    fun = dbeta,
+    args = list(shape1 = 2, shape2 = 2),
+    xlim = c(0, 1)
+  )
+
+setPoints <-  monteFunction(1000, 1, 1.5)
+
+betaX <-dbeta(setPoints$xCoords, shape1 = 2, shape2 = 2)
+
+under <-betaX <= setPoints$yCoords
+
+setPoints$under <- under
+
+plot1000 <- ggplot(setPoints) +
+  aes(x = xCoords, y = yCoords, colour = under) +
+  geom_point() +
+  scale_color_gradient() +
+  theme_minimal() +
+  stat_function(
+    fun = dbeta,
+    args = list(shape1 = 2, shape2 = 2),
+    xlim = c(0, 1)
+  )
+
+setPoints <-  monteFunction(10000, 1, 1.5)
+
+betaX <-dbeta(setPoints$xCoords, shape1 = 2, shape2 = 2)
+
+under <- betaX <= setPoints$yCoords
+
+setPoints$under <- under
+
+plot10000 <- ggplot(setPoints) +
+  aes(x = xCoords, y = yCoords, colour = under) +
+  geom_point() +
+  scale_color_gradient() +
+  theme_minimal() +
+  stat_function(
+    fun = dbeta,
+    args = list(shape1 = 2, shape2 = 2),
+    xlim = c(0, 1)
+  )
+
+--
+  
+
+plot10 + plot100 + plot1000 + plot10000
+
+
+```
