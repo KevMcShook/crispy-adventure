@@ -1,28 +1,32 @@
-# Project Title
+# Stat184 Repo Practice "crispy-adventure"
 
-Write a 1-2 sentences that quickly and clearly convey what your repo is for.
+A repo demonstrating basic repo creating and usage abilities for Stat 184. Also host HW 4.3, a reproducible data analysis on a few subjects.
 
 ## Overview
 
-Expand on those introductory sentences with a brief but informative description of your project's purpose and goals. This section should help visitors decide whether they should dig deeper into your repo/project.
+The reproducible data analysis contains insight into the Busies Aiports page on Wikipedia, demonstrates Monte Carlo Integration, and shows some differences in prompting and results using generative AIs.
 
 ### Interesting Insight (Optional)
 
-This is optional but highly recommended. You'll include one interesting insight from your project as part of the README. This insight is most effective when you include a visual. Keep in mind that this visual must be included as an image file (e.g., JPG, PNG, etc.). You can export plots created with `{ggplot2}` by using the function `ggsave`.
+I found it pretty interesting to see how the UAE has the second most traffic through airport visitors in the world, second to the expected US.
 
 ## Data Sources and Acknowledgements
 
-Be sure to list where you got any data used within the project. Be sure to acknowledge any one whose work or elements you're drawing upon.
+Busiest Airport Data is from Wikipedia
 
 ## Current Plan
 
 Provide some information about what you intend to doe with the project. You can additionally refer the visitor to your detailed plan document.
 
+1. Creating this repo
+2. Filling it out with required materials 
+3. Might come back and fill out qmd with more insights and/or fix up the qmd
+
 ## Repo Structure
 
-Use this section to explain the structure of your repo. This should help visitors quickly figure out where they should look to find certain elements. Further, you can use this space to highlight and briefly explain important/key files in the repo.
+QMD and PDF are both on the front page
 
 
 ## Authors
 
-Give information about who are the authors of the project and how people can get in touch if they have questions.
+Kevin Shook: reach out via email at kvnmshook@gmail.com
